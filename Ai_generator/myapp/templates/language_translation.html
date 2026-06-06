@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Translation Tool</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f8f5;
+            padding: 40px 20px;
+        }
+
+        .tool-container {
+            max-width: 900px;
+            margin: auto;
+            background: #ffffff;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e0e0e0;
+        }
+
+        .tool-container h2 {
+            font-size: 30px;
+            color: #14532d;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .tool-container .description {
+            text-align: center;
+            color: #555;
+            margin-bottom: 30px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .translator-form {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        textarea, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s ease;
+            background-color: #f9fafb;
+        }
+
+        textarea:focus, select:focus {
+            border-color: #22c55e;
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.15);
+            background-color: #fff;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .language-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .translate-btn, .clear-btn {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .translate-btn {
+            background: #16a34a;
+            color: white;
+            flex: 1;
+        }
+
+        .translate-btn:hover {
+            background: #15803d;
+            transform: translateY(-2px);
+        }
+
+        .clear-btn {
+            background: #e5e7eb;
+            color: #111827;
+            flex: 1;
+        }
+
+        .clear-btn:hover {
+            background: #d1d5db;
+            transform: translateY(-2px);
+        }
+
+        .output-box {
+            margin-top: 30px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 22px;
+            border-radius: 14px;
+        }
+
+        .output-box h3 {
+            color: #166534;
+            margin-bottom: 12px;
+            font-size: 22px;
+        }
+
+        .output-box p {
+            color: #374151;
+            font-size: 16px;
+            line-height: 1.7;
+            word-wrap: break-word;
+        }
+
+        .error-box {
+            margin-top: 20px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            padding: 18px;
+            border-radius: 12px;
+            color: #b91c1c;
+            font-weight: 500;
+        }
+
+        .placeholder-box {
+            margin-top: 30px;
+            background: #f9fafb;
+            border: 1px dashed #cbd5e1;
+            padding: 22px;
+            border-radius: 14px;
+            text-align: center;
+            color: #6b7280;
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .language-row {
+                grid-template-columns: 1fr;
+            }
+
+            .button-row {
+                flex-direction: column;
+            }
+
+            .tool-container {
+                padding: 25px;
+            }
+
+            .tool-container h2 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="tool-container">
+        <h2>🌐 Language Translation Tool</h2>
+        <p class="description">
+            Translate text between different languages instantly using AI-powered translation.
+        </p>
+
+        <form class="translator-form" method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="inputText">Enter Text</label>
+                <textarea 
+                    id="inputText" 
+                    name="inputText" 
+                    placeholder="Type your text here..."
+                    required
+                >{{ request.POST.inputText }}</textarea>
+            </div>
+
+            <div class="language-row">
+                <div class="form-group">
+                    <label for="sourceLang">From Language</label>
+                    <select id="sourceLang" name="sourceLang" required>
+                        <option value="en" {% if request.POST.sourceLang == "en" %}selected{% endif %}>English</option>
+                        <option value="ta" {% if request.POST.sourceLang == "ta" %}selected{% endif %}>Tamil</option>
+                        <option value="hi" {% if request.POST.sourceLang == "hi" %}selected{% endif %}>Hindi</option>
+                        <option value="te" {% if request.POST.sourceLang == "te" %}selected{% endif %}>Telugu</option>
+                        <option value="ml" {% if request.POST.sourceLang == "ml" %}selected{% endif %}>Malayalam</option>
+                        <option value="kn" {% if request.POST.sourceLang == "kn" %}selected{% endif %}>Kannada</option>
+                        <option value="fr" {% if request.POST.sourceLang == "fr" %}selected{% endif %}>French</option>
+                        <option value="de" {% if request.POST.sourceLang == "de" %}selected{% endif %}>German</option>
+                        <option value="es" {% if request.POST.sourceLang == "es" %}selected{% endif %}>Spanish</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="targetLang">To Language</label>
+                    <select id="targetLang" name="targetLang" required>
+                        <option value="ta" {% if request.POST.targetLang == "ta" %}selected{% endif %}>Tamil</option>
+                        <option value="en" {% if request.POST.targetLang == "en" %}selected{% endif %}>English</option>
+                        <option value="hi" {% if request.POST.targetLang == "hi" %}selected{% endif %}>Hindi</option>
+                        <option value="te" {% if request.POST.targetLang == "te" %}selected{% endif %}>Telugu</option>
+                        <option value="ml" {% if request.POST.targetLang == "ml" %}selected{% endif %}>Malayalam</option>
+                        <option value="kn" {% if request.POST.targetLang == "kn" %}selected{% endif %}>Kannada</option>
+                        <option value="fr" {% if request.POST.targetLang == "fr" %}selected{% endif %}>French</option>
+                        <option value="de" {% if request.POST.targetLang == "de" %}selected{% endif %}>German</option>
+                        <option value="es" {% if request.POST.targetLang == "es" %}selected{% endif %}>Spanish</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="button-row">
+                <button type="submit" class="translate-btn">Translate</button>
+                <button type="reset" class="clear-btn">Clear</button>
+            </div>
+        </form>
+
+        {% if result %}
+        <div class="output-box">
+            <h3>✅ Translated Output</h3>
+            <p>{{ result }}</p>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="error-box">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        {% if not result and not error %}
+        <div class="placeholder-box">
+            Your translated text will appear here after you click <strong>Translate</strong>.
+        </div>
+        {% endif %}
+    </div>
+
+</body>
+</html>
